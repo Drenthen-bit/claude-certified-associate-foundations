@@ -1,0 +1,837 @@
+<title>CCAO-F Prep Arcade</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: answer-sheet app — sticky top bar, one working column (max 980px), cards only for the active task */
+:root{
+  --bg:#F3F5FA; --surface:#FFFFFF; --sunk:#E8ECF5; --line:#D3D9E6;
+  --fg:#16203A; --muted:#5A6580; --accent:#2B4EE6; --accent-ink:#FFFFFF; --accent-soft:#DCE3FF;
+  --xp:#B9770E; --xp-soft:#FBEFD6; --good:#16794A; --good-soft:#DDF3E7; --bad:#B3261E; --bad-soft:#FBE3E1; --warn:#9A6200; --warn-soft:#FFF0D1;
+  --display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif; --body:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1322; --surface:#161D31; --sunk:#1D2640; --line:#2C3756;
+  --fg:#E6EAF5; --muted:#9AA5C0; --accent:#7D95FF; --accent-ink:#0B1020; --accent-soft:#25305A;
+  --xp:#F0B44A; --xp-soft:#3A2E16; --good:#5AD195; --good-soft:#163527; --bad:#FF8A80; --bad-soft:#3D1D1D; --warn:#F2BD55; --warn-soft:#3A2E14; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1322; --surface:#161D31; --sunk:#1D2640; --line:#2C3756;
+  --fg:#E6EAF5; --muted:#9AA5C0; --accent:#7D95FF; --accent-ink:#0B1020; --accent-soft:#25305A;
+  --xp:#F0B44A; --xp-soft:#3A2E16; --good:#5AD195; --good-soft:#163527; --bad:#FF8A80; --bad-soft:#3D1D1D; --warn:#F2BD55; --warn-soft:#3A2E14; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:1.75rem} h2{font-size:1.3rem} h3{font-size:1.05rem}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:var(--accent)}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.label{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.muted{color:var(--muted)}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-in{max-width:980px;margin:0 auto;display:flex;align-items:center;gap:12px;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));flex-wrap:wrap}
+.brand{font-family:var(--display);font-weight:700;display:flex;align-items:center;gap:8px;margin-right:auto}
+.brand .bub{display:inline-flex;gap:3px}.brand .bub i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--fg)}.brand .bub i.f{background:var(--accent);border-color:var(--accent)}
+.chips{display:flex;gap:8px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--sunk);font-size:.8rem;font-weight:600;white-space:nowrap}
+.chip.xp{background:var(--xp-soft);color:var(--xp)}
+nav.tabs{max-width:980px;margin:0 auto;display:flex;gap:2px;overflow-x:auto;padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
+nav.tabs a{padding:9px 12px;text-decoration:none;color:var(--muted);font-weight:600;font-size:.9rem;border-bottom:2px solid transparent;white-space:nowrap}
+nav.tabs a[aria-current="page"]{color:var(--fg);border-bottom-color:var(--accent)}
+main{max-width:980px;margin:0 auto;padding-block:20px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;min-width:0}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:10px}
+.btn{border:1px solid var(--line);background:var(--surface);padding:9px 14px;border-radius:8px;font-weight:600;font-size:.9rem;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:5px 10px;font-size:.8rem}
+select,input[type=date],input[type=number],textarea{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+textarea{width:100%;min-height:90px;font-family:var(--mono);font-size:.78rem}
+.bar{height:8px;border-radius:99px;background:var(--sunk);overflow:hidden;position:relative}
+.bar>i{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:99px}
+.bar .cut{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--fg);opacity:.5}
+.pill{display:inline-block;white-space:nowrap;padding:1px 8px;border-radius:99px;font-size:.72rem;font-weight:700}
+.pill.good{background:var(--good-soft);color:var(--good)}.pill.bad{background:var(--bad-soft);color:var(--bad)}.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.neu{background:var(--sunk);color:var(--muted)}
+/* hero score */
+.score-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:center}
+@media (max-width:640px){.score-hero{grid-template-columns:1fr}}
+.big{font-family:var(--display);font-size:3rem;font-weight:700;line-height:1}
+.dial svg{width:100%;max-width:340px;height:auto;display:block}
+/* question */
+.q-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.q-stem{font-size:1.04rem;white-space:pre-wrap;margin:0 0 14px}
+.q-stem code{font-family:var(--mono);font-size:.9em;background:var(--sunk);padding:0 4px;border-radius:4px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:11px 12px}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt .b{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:.8rem;color:var(--muted)}
+.opt.multi .b{border-radius:6px}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.opt[aria-pressed="true"] .b{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.opt.right{border-color:var(--good);background:var(--good-soft)}.opt.right .b{background:var(--good);border-color:var(--good);color:var(--surface)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}.opt.wrong .b{background:var(--bad);border-color:var(--bad);color:var(--surface)}
+.opt:disabled{cursor:default}
+.fb{margin-top:14px;border-radius:9px;padding:14px;border:1px solid var(--line);background:var(--sunk)}
+.fb.ok{border-color:var(--good)}.fb.no{border-color:var(--bad)}
+.fb h3{margin-bottom:6px}
+.md{min-width:0;overflow-wrap:anywhere}
+.md pre{overflow-x:auto;background:var(--sunk);padding:10px;border-radius:8px;font-size:.82rem}
+.md code{font-family:var(--mono);font-size:.88em}
+.md table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%}
+.md th,.md td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+.md blockquote{margin:0;padding:6px 14px;border-left:3px solid var(--accent);background:var(--sunk);border-radius:0 6px 6px 0}
+.md h1{font-size:1.45rem;margin:18px 0 8px}.md h2{font-size:1.2rem;margin:18px 0 6px}.md h3{font-size:1.02rem;margin:14px 0 4px}
+.md p,.md li{max-width:72ch}
+.md details{background:var(--sunk);padding:8px 12px;border-radius:8px}
+.combo{font-family:var(--display);font-weight:700;color:var(--xp)}
+.timer{font-family:var(--mono);font-weight:700;font-size:1.05rem}
+.timer.low{color:var(--bad)}
+/* flashcard */
+.fc-wrap{perspective:1400px}
+.fc{position:relative;min-height:260px;transition:transform .45s;transform-style:preserve-3d;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:12px;overflow:auto}
+.fc .back{transform:rotateY(180deg);background:var(--accent-soft)}
+.fc .txt{font-size:1.12rem;white-space:pre-wrap;margin:auto 0}
+@media (prefers-reduced-motion:reduce){.fc{transition:none}}
+.grades{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.grades .btn{justify-content:center;flex-direction:column;gap:0}
+.grades small{font-weight:500;color:var(--muted);font-size:.72rem}.grades .btn.pri small{color:inherit;opacity:.85}
+/* mock navigator */
+.navgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:5px}
+.navgrid button{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:5px 0;font-family:var(--mono);font-size:.75rem}
+.navgrid button.ans{background:var(--accent-soft);border-color:var(--accent)}
+.navgrid button.flag{box-shadow:inset 0 -3px 0 var(--xp)}
+.navgrid button.cur{outline:2px solid var(--fg)}
+.navgrid button.r{background:var(--good-soft);border-color:var(--good)}.navgrid button.w{background:var(--bad-soft);border-color:var(--bad)}
+table.t{width:100%;border-collapse:collapse;font-size:.88rem}
+table.t th{text-align:left;font-weight:600;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--line);padding:6px 6px}
+table.t td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:middle}
+.tw{overflow-x:auto}
+.heat{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;max-width:420px}
+.heat i{aspect-ratio:1;border-radius:3px;background:var(--sunk);display:block}
+.badge{display:flex;gap:10px;align-items:center;padding:10px;border-radius:9px;border:1px dashed var(--line)}
+.badge .m{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:700;background:var(--sunk);color:var(--muted)}
+.badge.on{border-style:solid;border-color:var(--xp)}.badge.on .m{background:var(--xp);color:var(--surface)}
+.lesson-list button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;padding:10px 4px}
+.lesson-list button:hover{color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;z-index:20;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.ring{width:84px;height:84px}
+.kbd{font-family:var(--mono);font-size:.72rem;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;color:var(--muted)}
+.plan li{margin-bottom:4px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:6px 10px;font-size:.82rem;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+</style>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><span class="bub" aria-hidden="true"><i class="f"></i><i></i><i></i><i></i></span>CCAO-F Prep Arcade</div>
+    <div class="chips">
+      <span class="chip" id="chip-streak" title="Daily streak">🔥 <span class="num">0</span></span>
+      <span class="chip xp" id="chip-xp" title="Experience points">Lv 1 · <span class="num">0</span> XP</span>
+      <span class="chip" id="chip-sync" title="Where your progress is saved">Local</span>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#home">Home</a><a href="#learn">Learn</a><a href="#cards">Flashcards</a><a href="#practice">Practice</a><a href="#mock">Mock exams</a><a href="#progress">Progress</a><a href="#prefs">Preferences</a>
+  </nav>
+</header>
+<main id="app"><div class="card">Loading study data…</div></main>
+<div id="toast" class="toast" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script>
+"use strict";
+/* ---------- utilities ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const inl = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+function md(s) {
+  try {
+    if (window.marked && window.DOMPurify) {
+      const html = DOMPurify.sanitize(marked.parse(String(s || "")));
+      const d = document.createElement("div"); d.innerHTML = html;
+      d.querySelectorAll("a").forEach(a => { const h = a.getAttribute("href") || ""; if (!/^https:\/\//.test(h)) { const sp = document.createElement("span"); sp.innerHTML = a.innerHTML; a.replaceWith(sp); } else { a.target = "_blank"; a.rel = "noopener"; } });
+      d.querySelectorAll("img").forEach(i => i.remove());
+      return d.innerHTML;
+    }
+  } catch (e) {}
+  return '<p style="white-space:pre-wrap">' + esc(s) + "</p>";
+}
+const now = () => Date.now();
+const DAY = 864e5;
+const today = (t = now()) => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pct = x => Math.round(x * 100) + "%";
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 2600); }
+function Phi(z) { const t = 1 / (1 + 0.2316419 * Math.abs(z)); const d = 0.3989423 * Math.exp(-z * z / 2); const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; }
+
+/* ---------- data ---------- */
+let D = null, QBY = {}, CBY = {}, DOM = {};
+async function loadData() {
+  if (window.STUDY_DATA) D = window.STUDY_DATA;
+  else { const r = await fetch("data.json"); D = await r.json(); }
+  D.questions.forEach(q => QBY[q.id] = q);
+  D.flashcards.forEach(c => CBY[c.id] = c);
+  D.domains.forEach(d => DOM[d.id] = d);
+}
+const SHORT = { 1: "Prompting", 2: "Output evaluation", 3: "Product & model", 4: "Workflow design", 5: "Configuration", 6: "Governance & risk", 7: "Troubleshooting", 0: "Exam facts" };
+const BLUEPRINT60 = { 1: 8, 2: 13, 3: 7, 4: 10, 5: 7, 6: 9, 7: 6 };
+
+/* ---------- state & persistence ---------- */
+const DEFAULT_EXAM = today(now() + 7 * DAY);
+function freshState() { return { v: 1, updatedAt: 0, examDate: DEFAULT_EXAM, cut: 70, xpGoal: 150, newCards: 25, xp: 0, days: {}, q: {}, c: {}, lessons: {}, mocks: [], badges: {}, best: { combo: 0 }, cardsReviewed: 0 }; }
+let S = freshState();
+const LS_KEY = "ccaof-prep-v1";
+let dbRef = null, saveTimer = null, saving = false, pendingSave = false;
+function setSync(txt) { $("#chip-sync").textContent = txt; }
+function localLoad() { try { const j = localStorage.getItem(LS_KEY); return j ? JSON.parse(j) : null; } catch (e) { return null; } }
+function localSave() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
+function save() {
+  S.updatedAt = now(); localSave();
+  clearTimeout(saveTimer); saveTimer = setTimeout(cloudSave, 1500);
+}
+async function cloudSave() {
+  if (!dbRef) return;
+  if (saving) { pendingSave = true; return; }
+  saving = true;
+  try { await dbRef.set({ json: JSON.stringify(S), updatedAt: S.updatedAt }); setSync("Synced"); }
+  catch (e) { setSync("Saved on this device"); }
+  saving = false;
+  if (pendingSave) { pendingSave = false; cloudSave(); }
+}
+async function initCloud() {
+  try {
+    if (!window.claude || !window.claude.use) return;
+    const [db, user] = await Promise.all([claude.use("db"), claude.use("user")]);
+    if (!db || !user) return;
+    const id = await user.id(); if (!id) return;
+    dbRef = db.collection("data/users/" + id).doc("prep");
+    const timer = new Promise(res => setTimeout(() => res("timeout"), 10000));
+    const snap = await Promise.race([dbRef.get(), timer]);
+    if (snap === "timeout") { setSync("Saved on this device"); return; }
+    if (snap.exists) {
+      const remote = JSON.parse(snap.data().json || "{}");
+      if ((remote.updatedAt || 0) > (S.updatedAt || 0)) { S = Object.assign(freshState(), remote); localSave(); route(); }
+      else if ((S.updatedAt || 0) > (remote.updatedAt || 0)) cloudSave();
+    } else if (S.updatedAt) cloudSave();
+    setSync("Synced");
+  } catch (e) { setSync("Saved on this device"); }
+}
+
+/* ---------- XP, streaks, badges ---------- */
+const level = xp => Math.floor(Math.sqrt(xp / 60)) + 1;
+const levelFloor = l => 60 * (l - 1) * (l - 1);
+function dayRec(d = today()) { return S.days[d] || (S.days[d] = { xp: 0, q: 0, c: 0 }); }
+function addXP(n) { S.xp += n; dayRec().xp += n; }
+function streak() {
+  let s = 0, t = now();
+  if (!(S.days[today(t)]?.xp > 0)) t -= DAY; // today not done yet doesn't break streak
+  while (S.days[today(t)]?.xp > 0) { s++; t -= DAY; }
+  return s;
+}
+const BADGES = [
+  ["first", "First blood", "Answer your first question correctly"],
+  ["c10", "Combo ×10", "10 correct answers in a row"],
+  ["c25", "Unstoppable", "25 correct answers in a row"],
+  ["q100", "Centurion", "Answer 100 questions"],
+  ["qall", "Bank breaker", "See every question in the bank at least once"],
+  ["alld", "Full blueprint", "Answer questions in all 7 domains"],
+  ["mock1", "Under exam conditions", "Finish a mock exam"],
+  ["mock80", "Exam ready", "Score 80% or higher on a 60-question mock"],
+  ["speed", "Lightning", "Perfect score on a speed round"],
+  ["cards100", "Card shark", "Review 100 flashcards"],
+  ["lesson10", "Bookworm", "Finish 10 lessons"],
+  ["streak3", "Habit forming", "3-day study streak"],
+  ["streak7", "Full week", "7-day study streak"],
+  ["mastery", "Domain master", "Reach 85% estimated mastery in any domain"],
+];
+function award(key) { if (S.badges[key]) return; S.badges[key] = now(); const b = BADGES.find(b => b[0] === key); addXP(25); toast("Badge unlocked: " + b[1] + " (+25 XP)"); }
+function checkBadges() {
+  const qs = Object.keys(S.q), total = qs.reduce((a, k) => a + S.q[k].length, 0);
+  if (total >= 100) award("q100");
+  if (qs.length >= D.questions.length) award("qall");
+  const doms = new Set(qs.map(k => QBY[k]?.domain)); if ([1, 2, 3, 4, 5, 6, 7].every(d => doms.has(d))) award("alld");
+  if (S.cardsReviewed >= 100) award("cards100");
+  if (Object.keys(S.lessons).length >= 10) award("lesson10");
+  const st = streak(); if (st >= 3) award("streak3"); if (st >= 7) award("streak7");
+  const m = model(); if (Object.values(m.dom).some(x => x.n >= 8 && x.p >= .85)) award("mastery");
+}
+
+/* ---------- readiness model ----------
+ Per domain: Beta posterior over P(correct on an unseen exam item).
+ Evidence weights: first sight of a question = 1.0; a repeat seen >= 20h later = 0.5; a quick repeat = 0.2
+ (repeats measure memory of that item more than transfer). Older evidence decays with a 14-day half-life.
+ Exam % = blueprint-weighted mean; variance = posterior variance + binomial noise of a 60-item form. */
+const PRIOR_MEAN = 0.55, PRIOR_N = 4;
+function model() {
+  const dom = {};
+  for (const d of D.domains) dom[d.id] = { s: 0, n: 0, seen: 0, total: 0, att: 0 };
+  for (const q of D.questions) dom[q.domain].total++;
+  const t = now();
+  for (const [id, hist] of Object.entries(S.q)) {
+    const q = QBY[id]; if (!q || !hist.length) continue;
+    const r = dom[q.domain]; r.seen++; r.att += hist.length;
+    let prev = null;
+    for (const [ts, ok] of hist) {
+      let w = prev === null ? 1 : (ts - prev >= 20 * 36e5 ? 0.5 : 0.2);
+      w *= Math.pow(0.5, (t - ts) / (14 * DAY));
+      r.s += w * ok; r.n += w; prev = ts;
+    }
+  }
+  let mean = 0, varp = 0, evid = 0;
+  for (const d of D.domains) {
+    const r = dom[d.id], a = PRIOR_MEAN * PRIOR_N + r.s, b = (1 - PRIOR_MEAN) * PRIOR_N + (r.n - r.s);
+    r.p = a / (a + b); r.var = a * b / ((a + b) ** 2 * (a + b + 1));
+    r.lo = clamp(r.p - 1.2816 * Math.sqrt(r.var), 0, 1); r.hi = clamp(r.p + 1.2816 * Math.sqrt(r.var), 0, 1);
+    const w = d.weight / 100; mean += w * r.p; varp += w * w * r.var; evid += r.n;
+  }
+  const sd = Math.sqrt(varp + mean * (1 - mean) / 60);
+  const cut = S.cut / 100;
+  return { dom, mean, sd, lo: clamp(mean - 1.2816 * sd, 0, 1), hi: clamp(mean + 1.2816 * sd, 0, 1), pass: Phi((mean - cut) / sd), evid };
+}
+function scaled(p) { const c = S.cut / 100; return Math.round(p <= c ? 100 + (p / c) * 620 : 720 + ((p - c) / (1 - c)) * 280); }
+
+/* ---------- question recording ---------- */
+function record(q, ok, mode) {
+  (S.q[q.id] = S.q[q.id] || []).push([now(), ok ? 1 : 0, mode]);
+  if (S.q[q.id].length > 8) S.q[q.id] = S.q[q.id].slice(-8);
+  dayRec().q++;
+  if (ok) award("first");
+}
+const lastOk = id => { const h = S.q[id]; return h && h.length ? h[h.length - 1][1] : null; };
+
+/* ---------- smart selection ---------- */
+function pickQuestions(n, filter) {
+  const m = model(), t = now();
+  let pool = D.questions.filter(filter || (() => true));
+  const scored = pool.map(q => {
+    const h = S.q[q.id], d = DOM[q.domain];
+    let f;
+    if (!h) f = 1.0;
+    else { const [ts, ok] = h[h.length - 1]; const age = (t - ts) / DAY; f = ok ? 0.15 + 0.6 * Math.min(1, age / 4) : (age > 0.007 ? 1.7 : 0.3); }
+    const need = (d.weight / 100) * (1 - m.dom[q.domain].p + 0.2);
+    return { q, w: f * need };
+  });
+  // weighted sampling without replacement (Efraimidis–Spirakis): mixes domains in proportion to need
+  scored.forEach(x => x.k = Math.pow(Math.random(), 1 / Math.max(1e-6, x.w)));
+  scored.sort((a, b) => b.k - a.k);
+  return scored.slice(0, n).map(x => x.q);
+}
+
+/* ---------- router ---------- */
+const VIEWS = { home: vHome, learn: vLearn, cards: vCards, practice: vPractice, mock: vMock, progress: vProgress, prefs: vPrefs };
+let session = null; // active practice / mock / cards session
+function route() {
+  const h = (location.hash || "#home").slice(1).split("-")[0];
+  const v = VIEWS[h] ? h : "home";
+  document.querySelectorAll("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + v ? "page" : "false"));
+  if (session && session.view !== v && session.kind !== "mock") session = null;
+  VIEWS[v]();
+  header();
+  window.scrollTo(0, 0);
+}
+function header() {
+  $("#chip-streak").innerHTML = "🔥 <span class=num>" + streak() + "</span>";
+  $("#chip-xp").innerHTML = "Lv " + level(S.xp) + " · <span class=num>" + S.xp + "</span> XP";
+}
+function go(h) { if (location.hash === "#" + h) route(); else location.hash = h; }
+const app = () => $("#app");
+
+/* ---------- HOME ---------- */
+function daysLeft() { const e = new Date(S.examDate + "T00:00:00"); return Math.ceil((e - new Date(today() + "T00:00:00")) / DAY); }
+function cardsDue() { const t = now(); let due = 0, nw = 0; for (const c of D.flashcards) { const s = S.c[c.id]; if (!s) nw++; else if (s.d <= t) due++; } return { due, nw }; }
+function recommend(m) {
+  const cd = cardsDue(), dl = daysLeft();
+  const gaps = D.domains.map(d => ({ d, gap: (d.weight / 100) * (1 - m.dom[d.id].p), r: m.dom[d.id] })).sort((a, b) => b.gap - a.gap);
+  const seen = Object.keys(S.q).length;
+  const lastMock = S.mocks.filter(x => x.n >= 40).slice(-1)[0];
+  if (seen < 15) return { t: "Take a diagnostic", why: "A 15-question smart session across all domains gives the score model its first evidence.", act: "practice-smart" };
+  if (dl <= 1) return { t: "Light review only", why: "Exam is " + (dl <= 0 ? "today" : "tomorrow") + ". Review due flashcards and your missed questions; no new material.", act: "cards" };
+  if (cd.due >= 20) return { t: "Clear " + cd.due + " due flashcards", why: "Spaced review is cheapest when cards are due, and forgetting starts if you skip it.", act: "cards" };
+  if ((!lastMock || now() - lastMock.ts > 2.5 * DAY) && seen >= 60) return { t: "Sit a 60-question mock", why: "Timed, full-length practice is the best check of the predicted score.", act: "mock" };
+  const g = gaps[0];
+  return { t: "Drill " + SHORT[g.d.id], why: "Biggest expected-score gain: " + g.d.weight + "% of the exam at " + pct(g.r.p) + " estimated mastery.", act: "practice-d" + g.d.id };
+}
+function doAct(a) {
+  if (a === "cards") go("cards");
+  else if (a === "mock") go("mock");
+  else if (a === "practice-smart") { startPractice({ kind: "smart", n: 15 }); }
+  else if (a.startsWith("practice-d")) startPractice({ kind: "domain", d: +a.slice(10), n: 10 });
+}
+function ring(frac) {
+  const r = 34, c = 2 * Math.PI * r, f = clamp(frac, 0, 1);
+  return `<svg class="ring" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--sunk)" stroke-width="9"/><circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--xp)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c * f} ${c}" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="15" font-weight="700" fill="var(--fg)">${Math.round(f * 100)}%</text></svg>`;
+}
+function dial(m) {
+  // horizontal scaled-score scale 100..1000 with interval band and pass line
+  const W = 340, x = v => 14 + (v - 100) / 900 * (W - 28);
+  const s = scaled(m.mean), lo = scaled(m.lo), hi = scaled(m.hi);
+  return `<svg viewBox="0 0 ${W} 74" role="img" aria-label="Estimated scaled score ${s} of 1000, pass mark 720">
+  <rect x="14" y="26" width="${W - 28}" height="12" rx="6" fill="var(--sunk)"/>
+  <rect x="${x(lo)}" y="26" width="${Math.max(2, x(hi) - x(lo))}" height="12" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/>
+  <line x1="${x(720)}" x2="${x(720)}" y1="18" y2="46" stroke="var(--fg)" stroke-width="2" stroke-dasharray="3 2"/>
+  <text x="${x(720)}" y="13" text-anchor="middle" font-size="10" font-family="JetBrains Mono,monospace" fill="var(--fg)">PASS 720</text>
+  <circle cx="${x(s)}" cy="32" r="8" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>
+  ${[100, 400, 700, 1000].map(v => `<text x="${x(v)}" y="64" text-anchor="middle" font-size="10" font-family="JetBrains Mono,monospace" fill="var(--muted)">${v}</text>`).join("")}
+  </svg>`;
+}
+function weekPlan() {
+  const dl = Math.max(1, daysLeft()), m = model();
+  const order = D.domains.slice().sort((a, b) => (b.weight / 100) * (1 - m.dom[b.id].p) - (a.weight / 100) * (1 - m.dom[a.id].p));
+  const items = [];
+  for (let i = 0; i < Math.min(dl, 10); i++) {
+    const date = new Date(now() + i * DAY), label = i === 0 ? "Today" : date.toLocaleDateString(undefined, { weekday: "short", day: "numeric" });
+    const last = i === dl - 1, mockDay = !last && (i === Math.floor(dl / 2) || i === dl - 2);
+    let plan;
+    if (last) plan = "Due flashcards + missed questions only. Read the master cheat sheet. Sleep.";
+    else if (mockDay) plan = "60-question mock (120 min), then review every miss and its distractors.";
+    else { const a = order[(i * 2) % 7], b = order[(i * 2 + 1) % 7]; plan = `Learn + drill ${SHORT[a.id]} (${a.weight}%) and ${SHORT[b.id]} (${b.weight}%); clear due flashcards.`; }
+    items.push(`<li><strong>${label}:</strong> ${plan}</li>`);
+  }
+  return items.join("");
+}
+function vHome() {
+  const m = model(), dr = dayRec(), cd = cardsDue(), rec = recommend(m), dl = daysLeft();
+  const passTxt = m.evid < 15 ? '<span class="pill neu">Not enough evidence yet</span>' : m.pass >= .8 ? '<span class="pill good">On track</span>' : m.pass >= .5 ? '<span class="pill warn">Borderline</span>' : '<span class="pill bad">Below pass line</span>';
+  app().innerHTML = `
+  <section class="card score-hero">
+    <div class="stack">
+      <span class="label">Predicted result · ${dl > 0 ? dl + " day" + (dl === 1 ? "" : "s") + " to exam" : dl === 0 ? "exam day" : "exam date passed"}</span>
+      <div class="row" style="align-items:baseline;gap:14px"><span class="big num">${scaled(m.mean)}</span><span class="muted">scaled · ${pct(m.mean)} expected correct</span></div>
+      <div class="row">${passTxt}<span class="muted">Pass probability <strong class="num">${m.evid < 15 ? "—" : pct(m.pass)}</strong> · 80% range <span class="num">${scaled(m.lo)}–${scaled(m.hi)}</span></span></div>
+      <div class="dial">${dial(m)}</div>
+    </div>
+    <div class="stack">
+      <span class="label">Next best step</span>
+      <h2>${esc(rec.t)}</h2>
+      <p class="muted" style="margin:0">${esc(rec.why)}</p>
+      <div class="row"><button class="btn pri" id="go-rec">Start</button><button class="btn" data-act="practice-smart">Smart practice</button></div>
+    </div>
+  </section>
+  <section class="grid g3">
+    <div class="card row" style="gap:14px">${ring(dr.xp / S.xpGoal)}<div><div class="label">Today's goal</div><div class="num"><strong>${dr.xp}</strong> / ${S.xpGoal} XP</div><div class="muted">${dr.q} questions · ${dr.c} cards</div></div></div>
+    <div class="card stack" style="gap:4px"><div class="label">Flashcards</div><div class="num" style="font-size:1.5rem;font-weight:700">${cd.due}</div><div class="muted">due now · ${cd.nw} not started</div><div><button class="btn sm" onclick="go('cards')">Review</button></div></div>
+    <div class="card stack" style="gap:4px"><div class="label">Bank coverage</div><div class="num" style="font-size:1.5rem;font-weight:700">${Object.keys(S.q).length}<span class="muted" style="font-size:1rem"> / ${D.questions.length}</span></div><div class="bar"><i style="width:${Object.keys(S.q).length / D.questions.length * 100}%"></i></div><div class="muted">questions seen at least once</div></div>
+  </section>
+  <section class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2>Domain readiness</h2><span class="muted" style="font-size:.85rem">Bar = estimated mastery · line = assumed ${S.cut}% pass cut</span></div>
+    <div class="stack">${D.domains.slice().sort((a, b) => b.weight - a.weight).map(d => domRow(d, m)).join("")}</div>
+  </section>
+  <section class="card"><h2 style="margin-bottom:8px">Plan to exam day</h2><ol class="plan" style="margin:0;padding-left:20px">${weekPlan()}</ol><p class="muted" style="margin:8px 0 0;font-size:.85rem">Generated from your weakest weighted domains; it updates as your results change. Exam date is set in Preferences.</p></section>`;
+  $("#go-rec").onclick = () => doAct(rec.act);
+  app().querySelectorAll("[data-act]").forEach(b => b.onclick = () => doAct(b.dataset.act));
+  app().querySelectorAll("[data-drill]").forEach(b => b.onclick = () => startPractice({ kind: "domain", d: +b.dataset.drill, n: 10 }));
+}
+function domRow(d, m) {
+  const r = m.dom[d.id];
+  const st = r.n < 3 ? '<span class="pill neu">new</span>' : r.p >= .8 ? '<span class="pill good">strong</span>' : r.p >= S.cut / 100 ? '<span class="pill warn">ok</span>' : '<span class="pill bad">weak</span>';
+  return `<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center">
+    <div class="row" style="gap:8px;min-width:0"><strong>${esc(d.name)}</strong><span class="muted num" style="font-size:.8rem">${d.weight}%</span>${st}</div>
+    <div class="row" style="gap:8px"><span class="num">${pct(r.p)}</span><button class="btn sm ghost" data-drill="${d.id}">Drill</button></div>
+    <div class="bar" style="grid-column:1/-1"><i style="width:${r.p * 100}%"></i><span class="cut" style="left:${S.cut}%"></span></div>
+  </div>`;
+}
+
+/* ---------- LEARN ---------- */
+let learnSel = null;
+function lessonKey(d, i) { return d + ":" + i; }
+function vLearn() {
+  const parts = (location.hash.split("-")[1] || "");
+  if (parts) { const [d, i] = parts.split("."); if (D.learn.find(g => g.domain == d)?.items[+i]) return vLesson(+d, +i); }
+  const m = model();
+  app().innerHTML = `<section class="stack"><h1>Learn</h1><p class="muted" style="margin:0">All core content from your study repos, grouped by the official exam domains. Finishing a lesson earns 15 XP; each domain ends with a drill.</p></section>
+  ${D.learn.map(g => {
+    const d = DOM[g.domain], done = g.items.filter((_, i) => S.lessons[lessonKey(g.domain, i)]).length;
+    return `<section class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <div><h2>${g.domain ? esc(d.name) : "Start here: exam-wide references"}</h2><div class="muted" style="font-size:.85rem">${g.domain ? d.weight + "% of exam · mastery " + pct(m.dom[g.domain].p) + " · " : ""}${done}/${g.items.length} read</div></div>
+      ${g.domain ? `<button class="btn sm" data-drill="${g.domain}">Drill domain</button>` : ""}</div>
+      <div class="bar" style="margin-bottom:6px"><i style="width:${done / g.items.length * 100}%;background:var(--good)"></i></div>
+      <div class="lesson-list">${g.items.map((it, i) => `<button data-l="${g.domain}.${i}"><span>${esc(it.title)}</span>${S.lessons[lessonKey(g.domain, i)] ? '<span class="pill good">done</span>' : '<span class="muted">›</span>'}</button>`).join("")}</div></section>`;
+  }).join("")}`;
+  app().querySelectorAll("[data-l]").forEach(b => b.onclick = () => go("learn-" + b.dataset.l));
+  app().querySelectorAll("[data-drill]").forEach(b => b.onclick = () => startPractice({ kind: "domain", d: +b.dataset.drill, n: 10 }));
+}
+function vLesson(d, i) {
+  const g = D.learn.find(g => g.domain == d), it = g.items[i], k = lessonKey(d, i), done = !!S.lessons[k];
+  app().innerHTML = `<div class="row"><button class="btn sm ghost" id="back">‹ All lessons</button><span class="muted">${d ? esc(DOM[d].name) : "Exam-wide references"} · ${i + 1} of ${g.items.length}</span></div>
+  <article class="card md">${md(it.md)}</article>
+  <div class="card row" style="justify-content:space-between">
+    <div class="row">${i > 0 ? '<button class="btn" id="prev">‹ Previous</button>' : ""}${i < g.items.length - 1 ? '<button class="btn" id="next">Next ›</button>' : ""}</div>
+    <div class="row">${d ? '<button class="btn" id="drill">Quick check: 5 questions</button>' : ""}<button class="btn pri" id="done" ${done ? "disabled" : ""}>${done ? "Completed" : "Mark complete · +15 XP"}</button></div>
+  </div>`;
+  $("#back").onclick = () => go("learn");
+  if ($("#prev")) $("#prev").onclick = () => go("learn-" + d + "." + (i - 1));
+  if ($("#next")) $("#next").onclick = () => { if (!S.lessons[k]) { S.lessons[k] = now(); addXP(15); save(); } go("learn-" + d + "." + (i + 1)); };
+  if ($("#drill")) $("#drill").onclick = () => startPractice({ kind: "domain", d, n: 5 });
+  $("#done").onclick = () => { S.lessons[k] = now(); addXP(15); checkBadges(); save(); toast("+15 XP · lesson complete"); vLesson(d, i); header(); };
+}
+
+/* ---------- FLASHCARDS (SM-2 style) ---------- */
+let cardFilter = "all";
+function buildCardQueue() {
+  const t = now(), pool = D.flashcards.filter(c => cardFilter === "all" || String(c.domain) === cardFilter);
+  const due = shuffle(pool.filter(c => S.c[c.id] && S.c[c.id].d <= t)).sort((a, b) => S.c[a.id].d - S.c[b.id].d);
+  const introduced = Object.values(S.c).filter(s => today(s.f || 0) === today()).length;
+  const nw = shuffle(pool.filter(c => !S.c[c.id])).slice(0, Math.max(0, S.newCards - introduced));
+  return due.concat(nw);
+}
+function schedule(c, g) { // g: 0 again, 1 hard, 2 good, 3 easy
+  const s = S.c[c.id] || { i: 0, e: 2.5, d: 0, r: 0, l: 0, f: now() };
+  if (g === 0) { s.l++; s.r = 0; s.i = 0; s.e = Math.max(1.3, s.e - 0.2); s.d = now() + 60e3; }
+  else {
+    if (s.r === 0) s.i = g === 1 ? 0.5 : g === 2 ? 1 : 3;
+    else if (s.r === 1) s.i = g === 1 ? 1.5 : g === 2 ? 3 : 6;
+    else s.i = s.i * (g === 1 ? 1.2 : g === 2 ? s.e : s.e * 1.3);
+    s.e = clamp(s.e + (g === 1 ? -0.15 : g === 3 ? 0.15 : 0), 1.3, 3);
+    s.r++; s.d = now() + s.i * DAY;
+  }
+  S.c[c.id] = s; S.cardsReviewed++; dayRec().c++; addXP(g === 0 ? 1 : 2);
+  return s;
+}
+function ivl(c, g) { const s = S.c[c.id]; if (g === 0) return "1 min"; let i; if (!s || s.r === 0) i = [0, .5, 1, 3][g]; else if (s.r === 1) i = [0, 1.5, 3, 6][g]; else i = s.i * [0, 1.2, s.e, s.e * 1.3][g]; return i < 1 ? Math.round(i * 24) + " h" : Math.round(i) + " d"; }
+function vCards() {
+  if (!session || session.kind !== "cards") session = { kind: "cards", view: "cards", queue: buildCardQueue(), done: 0, flip: false };
+  const s = session, c = s.queue[0];
+  const opts = [["all", "All"], ...D.domains.map(d => [String(d.id), SHORT[d.id]]), ["0", "Exam facts"]];
+  const head = `<div class="row" style="justify-content:space-between"><h1>Flashcards</h1><select id="cf" aria-label="Deck">${opts.map(o => `<option value="${o[0]}" ${cardFilter === o[0] ? "selected" : ""}>${o[1]}</option>`).join("")}</select></div>`;
+  if (!c) {
+    app().innerHTML = head + `<div class="card stack"><h2>Deck clear</h2><p class="muted" style="margin:0">${s.done ? "You reviewed " + s.done + " cards this session. " : ""}Nothing else is due in this deck. New cards unlock tomorrow (limit ${S.newCards}/day, changeable in Preferences).</p><div class="row"><button class="btn pri" id="more">Study 10 extra new cards</button><button class="btn" onclick="go('practice')">Go to practice</button></div></div>`;
+    $("#more").onclick = () => { const pool = D.flashcards.filter(x => !S.c[x.id] && (cardFilter === "all" || String(x.domain) === cardFilter)); s.queue = shuffle(pool).slice(0, 10); vCards(); };
+  } else {
+    const st = S.c[c.id];
+    app().innerHTML = head + `<div class="row muted" style="justify-content:space-between;font-size:.85rem"><span>${s.queue.length} left in session · ${s.done} reviewed</span><span>${st ? "Review" : "New card"} · ${esc(SHORT[c.domain] || "")}</span></div>
+    <div class="fc-wrap"><div class="fc ${s.flip ? "flip" : ""}" id="fc" tabindex="0" role="button" aria-label="Flip card">
+      <div class="face front"><span class="label">Question</span><div class="txt md">${md(c.front)}</div><span class="muted" style="font-size:.8rem">Tap or press <span class="kbd">Space</span> to reveal</span></div>
+      <div class="face back"><span class="label">Answer</span><div class="txt md">${md(c.back)}</div><span class="muted" style="font-size:.75rem">${esc(c.source)}</span></div>
+    </div></div>
+    <div class="grades" ${s.flip ? "" : "hidden"} id="grades">
+      ${["Again", "Hard", "Good", "Easy"].map((g, i) => `<button class="btn ${i === 2 ? "pri" : ""}" data-g="${i}">${g}<small>${ivl(c, i)} · ${i + 1}</small></button>`).join("")}
+    </div>`;
+    const fc = $("#fc");
+    const flip = () => { s.flip = !s.flip; fc.classList.toggle("flip", s.flip); $("#grades").hidden = !s.flip; };
+    fc.onclick = flip;
+    app().querySelectorAll("[data-g]").forEach(b => b.onclick = () => grade(+b.dataset.g));
+  }
+  $("#cf").onchange = e => { cardFilter = e.target.value; session = null; vCards(); };
+}
+function grade(g) {
+  const s = session, c = s.queue.shift();
+  schedule(c, g); s.done++; s.flip = false;
+  if (g === 0) s.queue.splice(Math.min(s.queue.length, 4), 0, c);
+  checkBadges(); save(); header(); vCards();
+}
+
+/* ---------- PRACTICE ---------- */
+let pracN = 10;
+function vPractice() {
+  if (session && session.kind === "practice") return renderQ();
+  const m = model(), missed = D.questions.filter(q => lastOk(q.id) === 0).length, unseen = D.questions.filter(q => !S.q[q.id]).length;
+  app().innerHTML = `<section class="stack"><h1>Practice</h1><p class="muted" style="margin:0">Instant feedback with the rationale for every option. Correct answers earn 10 XP plus a combo bonus.</p></section>
+  <div class="row"><span class="label">Session length</span><div class="seg" id="seg">${[5, 10, 20, 30].map(n => `<button aria-pressed="${n === pracN}" data-n="${n}">${n}</button>`).join("")}</div></div>
+  <section class="grid g2">
+    <div class="card stack"><h2>Smart practice</h2><p class="muted" style="margin:0">Picks questions by blueprint weight × your weakness, mixes in ${unseen} unseen items and resurfaces misses once they are due.</p><div><button class="btn pri" id="smart">Start smart session</button></div></div>
+    <div class="card stack"><h2>Speed round</h2><p class="muted" style="margin:0">10 questions, 45 seconds each, 1.5× XP. Builds the pace you need: the real exam allows 2 minutes per item.</p><div><button class="btn" id="speed">Start speed round</button></div></div>
+    <div class="card stack"><h2>Fix my mistakes</h2><p class="muted" style="margin:0">${missed} question${missed === 1 ? "" : "s"} where your last answer was wrong.</p><div><button class="btn" id="miss" ${missed ? "" : "disabled"}>Review mistakes</button></div></div>
+    <div class="card stack"><h2>Multiple-response only</h2><p class="muted" style="margin:0">The exam mixes "select two/three" items, scored all-or-nothing. ${D.questions.filter(q => q.answer.length > 1).length} in the bank.</p><div><button class="btn" id="multi">Drill multi-select</button></div></div>
+  </section>
+  <section class="card"><h2 style="margin-bottom:8px">Drill a domain</h2><div class="tw"><table class="t"><thead><tr><th>Domain</th><th>Weight</th><th>Mastery</th><th>Seen</th><th></th></tr></thead><tbody>
+  ${D.domains.map(d => `<tr><td>${esc(d.name)}</td><td class="num">${d.weight}%</td><td class="num">${pct(m.dom[d.id].p)}</td><td class="num">${m.dom[d.id].seen}/${m.dom[d.id].total}</td><td><button class="btn sm" data-drill="${d.id}">Drill</button></td></tr>`).join("")}
+  </tbody></table></div></section>`;
+  app().querySelectorAll("#seg button").forEach(b => b.onclick = () => { pracN = +b.dataset.n; vPractice(); });
+  $("#smart").onclick = () => startPractice({ kind: "smart", n: pracN });
+  $("#speed").onclick = () => startPractice({ kind: "speed", n: 10 });
+  $("#miss").onclick = () => startPractice({ kind: "miss", n: pracN });
+  $("#multi").onclick = () => startPractice({ kind: "multi", n: pracN });
+  app().querySelectorAll("[data-drill]").forEach(b => b.onclick = () => startPractice({ kind: "domain", d: +b.dataset.drill, n: pracN }));
+}
+function startPractice(o) {
+  let qs;
+  if (o.kind === "domain") qs = pickQuestions(o.n, q => q.domain === o.d);
+  else if (o.kind === "miss") qs = shuffle(D.questions.filter(q => lastOk(q.id) === 0)).slice(0, o.n);
+  else if (o.kind === "multi") qs = pickQuestions(o.n, q => q.answer.length > 1);
+  else qs = pickQuestions(o.n);
+  qs = shuffle(qs);
+  const title = o.kind === "domain" ? "Drill · " + DOM[o.d].name : o.kind === "speed" ? "Speed round" : o.kind === "miss" ? "Fix my mistakes" : o.kind === "multi" ? "Multiple-response drill" : "Smart practice";
+  session = { kind: "practice", view: "practice", mode: o.kind, title, qs, i: 0, sel: [], checked: false, right: 0, combo: 0, xp: 0, results: [] };
+  if (location.hash !== "#practice") location.hash = "practice"; else renderQ();
+}
+let qTimer = null;
+function renderQ() {
+  clearInterval(qTimer);
+  const s = session;
+  if (s.i >= s.qs.length) return practiceSummary();
+  const q = s.qs[s.i], multi = q.answer.length > 1, need = q.answer.length;
+  const letters = Object.keys(q.options);
+  app().innerHTML = `<div class="row" style="justify-content:space-between"><div class="row"><button class="btn sm ghost" id="quit">‹ End</button><strong>${esc(s.title)}</strong></div>
+    <div class="row"><span class="combo" ${s.combo >= 2 ? "" : "hidden"}>Combo ×${s.combo}</span>${s.mode === "speed" ? '<span class="timer" id="tm">45</span>' : ""}<span class="muted num">${s.i + 1}/${s.qs.length}</span></div></div>
+  <div class="bar"><i style="width:${s.i / s.qs.length * 100}%"></i></div>
+  <article class="card">
+    <div class="q-meta"><span class="pill neu">${esc(SHORT[q.domain])}</span>${multi ? `<span class="pill warn">Select ${need}</span>` : ""}${S.q[q.id] ? `<span class="pill ${lastOk(q.id) ? "good" : "bad"}">seen · last ${lastOk(q.id) ? "right" : "wrong"}</span>` : '<span class="pill neu">new</span>'}</div>
+    <p class="q-stem">${inl(q.stem)}</p>
+    <div class="opts">${letters.map(L => `<button class="opt ${multi ? "multi" : ""}" data-l="${L}" aria-pressed="${s.sel.includes(L)}"><span class="b">${L}</span><span>${inl(q.options[L])}</span></button>`).join("")}</div>
+    <div id="fbz"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><span class="muted" style="font-size:.78rem;margin-right:auto">Keys: <span class="kbd">A</span>–<span class="kbd">${letters[letters.length - 1]}</span> select · <span class="kbd">Enter</span> check / next</span><button class="btn pri" id="chk" disabled>Check answer</button></div>
+  </article>`;
+  $("#quit").onclick = () => { if (s.results.length) practiceSummary(); else { session = null; vPractice(); } };
+  app().querySelectorAll(".opt").forEach(b => b.onclick = () => toggleOpt(b.dataset.l));
+  $("#chk").onclick = () => s.checked ? nextQ() : checkQ();
+  updChk();
+  if (s.mode === "speed") {
+    let left = 45; s.deadline = now() + 45e3;
+    qTimer = setInterval(() => { left = Math.ceil((s.deadline - now()) / 1000); const t = $("#tm"); if (t) { t.textContent = Math.max(0, left); t.classList.toggle("low", left <= 10); } if (left <= 0) { clearInterval(qTimer); if (!s.checked) checkQ(true); } }, 250);
+  }
+}
+function toggleOpt(L) {
+  const s = session; if (!s || s.checked) return; const q = s.qs[s.i];
+  if (!q.options[L]) return;
+  if (q.answer.length > 1) { s.sel = s.sel.includes(L) ? s.sel.filter(x => x !== L) : s.sel.length < q.answer.length ? s.sel.concat(L) : s.sel; }
+  else s.sel = [L];
+  app().querySelectorAll(".opt").forEach(b => b.setAttribute("aria-pressed", s.sel.includes(b.dataset.l)));
+  updChk();
+}
+function updChk() { const s = session, q = s.qs[s.i], b = $("#chk"); if (!b) return; b.disabled = !s.checked && s.sel.length !== q.answer.length; b.textContent = s.checked ? (s.i + 1 < s.qs.length ? "Next question" : "See results") : "Check answer"; }
+const sameSet = (a, b) => a.length === b.length && a.every(x => b.includes(x));
+function checkQ(timeout) {
+  const s = session, q = s.qs[s.i]; clearInterval(qTimer);
+  const ok = !timeout && sameSet(s.sel, q.answer);
+  s.checked = true; record(q, ok, s.mode === "speed" ? "s" : "p");
+  let gain = 0;
+  if (ok) { s.combo++; s.right++; gain = 10 + Math.min(10, 2 * (s.combo - 1)); if (s.mode === "speed") gain = Math.round(gain * 1.5); S.best.combo = Math.max(S.best.combo, s.combo); if (s.combo >= 10) award("c10"); if (s.combo >= 25) award("c25"); }
+  else { s.combo = 0; gain = 2; }
+  s.xp += gain; addXP(gain); s.results.push({ q, ok, sel: s.sel.slice() });
+  app().querySelectorAll(".opt").forEach(b => { b.disabled = true; const L = b.dataset.l; if (q.answer.includes(L)) b.classList.add("right"); else if (s.sel.includes(L)) b.classList.add("wrong"); });
+  $("#fbz").innerHTML = feedback(q, ok, s.sel, timeout, gain);
+  wireExplain(q, s.sel);
+  checkBadges(); save(); header(); updChk();
+  $(".combo").hidden = s.combo < 2; $(".combo").textContent = "Combo ×" + s.combo;
+}
+function feedback(q, ok, sel, timeout, gain) {
+  const dis = Object.entries(q.distractors || {}).filter(([L]) => !q.answer.includes(L));
+  return `<div class="fb ${ok ? "ok" : "no"}">
+    <h3 style="color:${ok ? "var(--good)" : "var(--bad)"}">${ok ? "Correct" : timeout ? "Time's up" : "Not quite"} · answer ${q.answer.join(", ")}${gain ? ` <span class="combo" style="font-size:.85rem">+${gain} XP</span>` : ""}</h3>
+    <div class="md">${md(q.rationale)}</div>
+    ${dis.length ? `<div class="md"><p><strong>Why the others are weaker</strong></p><ul>${dis.map(([L, t]) => `<li><strong>${L}:</strong> ${inl(t)}</li>`).join("")}</ul></div>` : ""}
+    <div class="row" style="margin-top:8px;font-size:.8rem"><span class="muted">${esc((q.sources || []).join(" · "))}</span>${q.ref && /^https:\/\//.test(q.ref) ? `<a href="${esc(q.ref)}" target="_blank" rel="noopener">Official doc ›</a>` : ""}${!ok ? '<button class="btn sm" data-explain="1">Ask Claude why my answer is weaker</button>' : ""}</div>
+    <div class="md" data-exout hidden></div>
+  </div>`;
+}
+let sampleP = null;
+function wireExplain(q, sel, root = document) {
+  const b = root.querySelector("[data-explain]"); if (!b) return;
+  sampleP = sampleP || (window.claude?.use ? claude.use("sample") : Promise.resolve(null));
+  sampleP.then(sample => {
+    if (!sample) { b.remove(); return; }
+    b.onclick = async () => {
+      const out = root.querySelector("[data-exout]"); out.hidden = false; out.textContent = "Thinking…"; b.disabled = true;
+      const prompt = `You are a tutor for the Claude Certified Associate – Foundations exam (a scenario-based exam for professional Claude users). A student answered a practice question.\n\nQuestion: ${q.stem}\nOptions:\n${Object.entries(q.options).map(([k, v]) => k + ". " + v).join("\n")}\nCorrect answer: ${q.answer.join(", ")}\nStudent chose: ${sel.join(", ") || "(no answer)"}\nAnswer-key rationale: ${q.rationale}\n\nIn under 150 words: explain the specific flaw in the student's choice, the principle that makes the correct option better, and one rule of thumb to recognize this pattern on the exam. Plain prose or a short list, no preamble.`;
+      try { await sample(prompt, { modelTier: "quick", onText: ({ text }) => { out.innerHTML = md(text); } }); }
+      catch (e) { out.textContent = e && e.code === "not_granted" ? "Claude explanations are turned off for this page." : "Claude could not answer right now. Try again in a minute."; b.disabled = false; }
+    };
+  });
+}
+function nextQ() { const s = session; s.i++; s.sel = []; s.checked = false; renderQ(); }
+function practiceSummary() {
+  clearInterval(qTimer);
+  const s = session, n = s.results.length, r = s.results.filter(x => x.ok).length;
+  if (s.mode === "speed" && n === s.qs.length && r === n) award("speed");
+  addXP(n >= 5 ? 10 : 0); save(); header();
+  app().innerHTML = `<section class="card stack"><span class="label">${esc(s.title)} · complete</span><div class="row" style="gap:16px;align-items:baseline"><span class="big num">${r}/${n}</span><span class="muted">${n ? pct(r / n) : "—"} correct · +${s.xp + (n >= 5 ? 10 : 0)} XP${n >= 5 ? " (incl. 10 session bonus)" : ""}</span></div>
+  <div class="row"><button class="btn pri" id="again">Another session</button><button class="btn" onclick="go('home')">Home</button></div></section>
+  <section class="card"><h2 style="margin-bottom:8px">Review</h2><div class="stack">${s.results.map(x => `<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:8px;flex-wrap:nowrap"><span style="min-width:0">${inl(x.q.stem.split("\n")[0].slice(0, 140))}${x.q.stem.length > 140 ? "…" : ""}</span><span class="pill ${x.ok ? "good" : "bad"}">${x.ok ? "right" : "you " + (x.sel.join(",") || "—") + " · key " + x.q.answer.join(",")}</span></div>`).join("")}</div></section>`;
+  const mode = s.mode, d = s.qs[0]?.domain;
+  $("#again").onclick = () => startPractice({ kind: mode, d, n: mode === "speed" ? 10 : pracN });
+  session = null;
+}
+
+/* ---------- MOCK EXAMS ---------- */
+const MOCK_LS = "ccaof-mock-inprogress";
+function genMock() {
+  const ids = [];
+  for (const [d, n] of Object.entries(BLUEPRINT60)) {
+    const pool = D.questions.filter(q => q.domain === +d);
+    const unseen = shuffle(pool.filter(q => !S.q[q.id])), seen = shuffle(pool.filter(q => S.q[q.id])).sort((a, b) => (lastOk(a.id) ?? 1) - (lastOk(b.id) ?? 1));
+    ids.push(...unseen.concat(seen).slice(0, n).map(q => q.id));
+  }
+  return shuffle(ids);
+}
+function vMock() {
+  if (session && session.kind === "mock") return session.done ? mockReport() : renderMock();
+  let saved = null; try { saved = JSON.parse(localStorage.getItem(MOCK_LS) || "null"); } catch (e) {}
+  const hist = S.mocks.slice(-6).reverse();
+  app().innerHTML = `<section class="stack"><h1>Mock exams</h1><p class="muted" style="margin:0">Exam conditions: timer, flag-for-review, no feedback until you submit. Multiple-response items score only if every required option is chosen. The report shows the estimated scaled score and percent correct by domain, like the official one.</p></section>
+  ${saved ? `<div class="card row" style="justify-content:space-between"><div><strong>Unfinished: ${esc(saved.name)}</strong><div class="muted">${saved.ans ? Object.keys(saved.ans).length : 0}/${saved.ids.length} answered</div></div><div class="row"><button class="btn pri" id="resume">Resume</button><button class="btn" id="discard">Discard</button></div></div>` : ""}
+  <section class="card stack"><div class="row" style="justify-content:space-between"><div><h2>Full simulation · 60 questions · 120 min</h2><p class="muted" style="margin:4px 0 0">Freshly drawn to the official blueprint (${Object.entries(BLUEPRINT60).map(([d, n]) => n + " " + SHORT[d]).join(", ")}). Prefers questions you have not seen, then ones you missed.</p></div><button class="btn pri" id="gen">Start</button></div></section>
+  <section class="card"><h2 style="margin-bottom:8px">Fixed exams from your repos</h2><div class="tw"><table class="t"><thead><tr><th>Exam</th><th>Time</th><th>Best</th><th></th></tr></thead><tbody>
+  ${D.mocks.map((mk, i) => { const best = Math.max(-1, ...S.mocks.filter(x => x.name === mk.name).map(x => x.pct)); return `<tr><td>${esc(mk.name)}</td><td class="num">${mk.minutes} min</td><td class="num">${best >= 0 ? pct(best) : "—"}</td><td><button class="btn sm" data-mk="${i}">Start</button></td></tr>`; }).join("")}
+  </tbody></table></div></section>
+  ${hist.length ? `<section class="card"><h2 style="margin-bottom:8px">Recent attempts</h2><div class="tw"><table class="t"><thead><tr><th>Date</th><th>Exam</th><th>Score</th><th>Scaled est.</th></tr></thead><tbody>${hist.map(h => `<tr><td>${new Date(h.ts).toLocaleDateString()}</td><td>${esc(h.name)}</td><td class="num">${h.correct}/${h.n} · ${pct(h.pct)}</td><td class="num">${scaled(h.pct)} ${h.pct >= S.cut / 100 ? '<span class="pill good">pass</span>' : '<span class="pill bad">below</span>'}</td></tr>`).join("")}</tbody></table></div></section>` : ""}`;
+  $("#gen").onclick = () => startMock("Blueprint simulation · 60 questions", genMock(), 120);
+  app().querySelectorAll("[data-mk]").forEach(b => b.onclick = () => { const mk = D.mocks[+b.dataset.mk]; startMock(mk.name, mk.ids.filter(id => QBY[id]), mk.minutes); });
+  if (saved) { $("#resume").onclick = () => { session = Object.assign({ kind: "mock", view: "mock" }, saved, { i: saved.i || 0 }); renderMock(); }; $("#discard").onclick = () => { try { localStorage.removeItem(MOCK_LS); } catch (e) {} vMock(); }; }
+}
+function startMock(name, ids, minutes) {
+  session = { kind: "mock", view: "mock", name, ids, minutes, end: now() + minutes * 60e3, ans: {}, flags: {}, i: 0, started: now() };
+  persistMock(); if (location.hash !== "#mock") location.hash = "mock"; else renderMock();
+}
+function persistMock() { const s = session; try { localStorage.setItem(MOCK_LS, JSON.stringify({ name: s.name, ids: s.ids, minutes: s.minutes, end: s.end, ans: s.ans, flags: s.flags, i: s.i, started: s.started })); } catch (e) {} }
+let mockTimer = null;
+function fmt(ms) { ms = Math.max(0, ms); const m = Math.floor(ms / 60e3), sec = Math.floor(ms % 60e3 / 1000); return m + ":" + String(sec).padStart(2, "0"); }
+function renderMock() {
+  clearInterval(mockTimer);
+  const s = session, q = QBY[s.ids[s.i]], multi = q.answer.length > 1, sel = s.ans[q.id] || [];
+  const answered = Object.keys(s.ans).filter(k => s.ans[k].length).length;
+  app().innerHTML = `<div class="row" style="justify-content:space-between"><strong>${esc(s.name)}</strong><div class="row"><span class="muted num">${answered}/${s.ids.length} answered</span><span class="timer" id="mt">${fmt(s.end - now())}</span></div></div>
+  <article class="card">
+    <div class="q-meta"><span class="label">Question ${s.i + 1} of ${s.ids.length}</span>${multi ? `<span class="pill warn">Select ${q.answer.length}</span>` : ""}</div>
+    <p class="q-stem">${inl(q.stem)}</p>
+    <div class="opts">${Object.keys(q.options).map(L => `<button class="opt ${multi ? "multi" : ""}" data-l="${L}" aria-pressed="${sel.includes(L)}"><span class="b">${L}</span><span>${inl(q.options[L])}</span></button>`).join("")}</div>
+    <div class="row" style="justify-content:space-between;margin-top:14px">
+      <button class="btn ${s.flags[q.id] ? "pri" : ""}" id="flag">${s.flags[q.id] ? "Flagged" : "Flag for review"}</button>
+      <div class="row"><button class="btn" id="pv" ${s.i ? "" : "disabled"}>‹ Prev</button><button class="btn pri" id="nx">${s.i + 1 < s.ids.length ? "Next ›" : "Review & submit"}</button></div>
+    </div>
+  </article>
+  <section class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="label">Navigator · blue = answered, gold underline = flagged</span><button class="btn sm" id="sub">Submit exam</button></div>
+  <div class="navgrid">${s.ids.map((id, i) => `<button data-i="${i}" class="${(s.ans[id] || []).length ? "ans" : ""} ${s.flags[id] ? "flag" : ""} ${i === s.i ? "cur" : ""}">${i + 1}</button>`).join("")}</div>
+  <div id="confirm"></div></section>`;
+  app().querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    const L = b.dataset.l; let cur = s.ans[q.id] || [];
+    if (multi) cur = cur.includes(L) ? cur.filter(x => x !== L) : cur.length < q.answer.length ? cur.concat(L) : cur; else cur = [L];
+    s.ans[q.id] = cur; persistMock();
+    app().querySelectorAll(".opt").forEach(o => o.setAttribute("aria-pressed", cur.includes(o.dataset.l)));
+    const nb = app().querySelector(`.navgrid [data-i="${s.i}"]`); nb.classList.toggle("ans", cur.length > 0);
+  });
+  $("#flag").onclick = () => { s.flags[q.id] = !s.flags[q.id]; persistMock(); renderMock(); };
+  $("#pv").onclick = () => { s.i--; persistMock(); renderMock(); };
+  $("#nx").onclick = () => { if (s.i + 1 < s.ids.length) { s.i++; persistMock(); renderMock(); } else confirmSubmit(); };
+  $("#sub").onclick = confirmSubmit;
+  app().querySelectorAll(".navgrid [data-i]").forEach(b => b.onclick = () => { s.i = +b.dataset.i; persistMock(); renderMock(); });
+  mockTimer = setInterval(() => { const left = s.end - now(), t = $("#mt"); if (t) { t.textContent = fmt(left); t.classList.toggle("low", left < 5 * 60e3); } if (left <= 0) { clearInterval(mockTimer); submitMock(); } }, 500);
+}
+function confirmSubmit() {
+  const s = session, un = s.ids.filter(id => !(s.ans[id] || []).length).length, fl = s.ids.filter(id => s.flags[id]).length;
+  $("#confirm").innerHTML = `<div class="fb" style="margin-top:12px"><strong>Submit now?</strong> <span class="muted">${un} unanswered (scored as wrong) · ${fl} flagged</span><div class="row" style="margin-top:8px"><button class="btn pri" id="yes">Submit and score</button><button class="btn" id="no">Keep working</button></div></div>`;
+  $("#yes").onclick = submitMock; $("#no").onclick = () => $("#confirm").innerHTML = "";
+}
+function submitMock() {
+  clearInterval(mockTimer);
+  const s = session; let correct = 0; const by = {};
+  s.ids.forEach(id => { const q = QBY[id], ok = sameSet(s.ans[id] || [], q.answer); if (ok) correct++; (by[q.domain] = by[q.domain] || [0, 0]); by[q.domain][0] += ok; by[q.domain][1]++; record(q, ok, "m"); });
+  const p = correct / s.ids.length, secs = Math.round((Math.min(now(), s.end) - s.started) / 1000);
+  S.mocks.push({ ts: now(), name: s.name, n: s.ids.length, correct, pct: p, by, secs });
+  const gain = 50 + correct * 3; addXP(gain); s.gain = gain;
+  award("mock1"); if (s.ids.length >= 60 && p >= .8) award("mock80");
+  s.done = true; s.result = { correct, p, by, secs };
+  try { localStorage.removeItem(MOCK_LS); } catch (e) {}
+  checkBadges(); save(); header(); mockReport();
+}
+function mockReport() {
+  const s = session, r = s.result, pass = r.p >= S.cut / 100;
+  app().innerHTML = `<section class="card score-hero"><div class="stack"><span class="label">${esc(s.name)} · score report</span>
+    <div class="row" style="align-items:baseline;gap:14px"><span class="big num">${scaled(r.p)}</span><span class="muted">estimated scaled · ${r.correct}/${s.ids.length} (${pct(r.p)})</span></div>
+    <div class="row"><span class="pill ${pass ? "good" : "bad"}">${pass ? "Pass (estimated)" : "Below pass (estimated)"}</span><span class="muted">Time used ${fmt(r.secs * 1000)} of ${s.minutes}:00 · +${s.gain} XP</span></div></div>
+    <div class="stack">${Object.entries(r.by).sort((a, b) => DOM[b[0]].weight - DOM[a[0]].weight).map(([d, [c, n]]) => `<div><div class="row" style="justify-content:space-between;font-size:.88rem"><span>${esc(SHORT[d])}</span><span class="num">${c}/${n} · ${pct(c / n)}</span></div><div class="bar"><i style="width:${c / n * 100}%;background:${c / n >= S.cut / 100 ? "var(--good)" : "var(--bad)"}"></i><span class="cut" style="left:${S.cut}%"></span></div></div>`).join("")}</div></section>
+  <section class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2>Review every item</h2><div class="row"><button class="btn sm" id="onlyw">Show misses only</button><button class="btn sm pri" onclick="session=null;go('mock')">Done</button></div></div><div class="stack" id="rev"></div></section>`;
+  let onlyWrong = false;
+  const draw = () => {
+    $("#rev").innerHTML = s.ids.map((id, i) => {
+      const q = QBY[id], sel = s.ans[id] || [], ok = sameSet(sel, q.answer);
+      if (onlyWrong && ok) return "";
+      return `<details class="card" style="padding:12px" data-qid="${id}"><summary class="row" style="cursor:pointer;flex-wrap:nowrap;justify-content:space-between"><span style="min-width:0"><span class="num muted">${i + 1}.</span> ${inl(q.stem.split("\n")[0].slice(0, 120))}…</span><span class="pill ${ok ? "good" : "bad"}">${ok ? "right" : (sel.join(",") || "—") + " → " + q.answer.join(",")}</span></summary>
+      <div style="margin-top:10px"><p class="q-stem">${inl(q.stem)}</p><div class="opts">${Object.keys(q.options).map(L => `<div class="opt ${q.answer.includes(L) ? "right" : sel.includes(L) ? "wrong" : ""}"><span class="b">${L}</span><span>${inl(q.options[L])}</span></div>`).join("")}</div>${feedback(q, ok, sel, false, 0)}</div></details>`;
+    }).join("");
+    $("#rev").querySelectorAll("details").forEach(dt => wireExplain(QBY[dt.dataset.qid], s.ans[dt.dataset.qid] || [], dt));
+  };
+  draw();
+  $("#onlyw").onclick = () => { onlyWrong = !onlyWrong; $("#onlyw").textContent = onlyWrong ? "Show all" : "Show misses only"; draw(); };
+}
+
+/* ---------- PROGRESS ---------- */
+function trendChart() {
+  const ms = S.mocks.slice(-12); if (ms.length < 1) return '<p class="muted">Finish a mock exam to start the trend line.</p>';
+  const W = 560, H = 180, L = 40, R = 12, T = 12, B = 26, x = i => L + (ms.length === 1 ? (W - L - R) / 2 : i * (W - L - R) / (ms.length - 1)), y = p => T + (1 - p) * (H - T - B);
+  const pts = ms.map((m, i) => [x(i), y(m.pct)]);
+  return `<div class="tw"><svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:320px;height:auto" role="img" aria-label="Mock exam scores over time">
+    ${[0, .25, .5, .75, 1].map(p => `<line x1="${L}" x2="${W - R}" y1="${y(p)}" y2="${y(p)}" stroke="var(--line)" stroke-width="1"/><text x="${L - 6}" y="${y(p) + 4}" text-anchor="end" font-size="10" font-family="JetBrains Mono,monospace" fill="var(--muted)">${p * 100}%</text>`).join("")}
+    <line x1="${L}" x2="${W - R}" y1="${y(S.cut / 100)}" y2="${y(S.cut / 100)}" stroke="var(--fg)" stroke-dasharray="4 3" stroke-width="1.5"/><text x="${W - R}" y="${y(S.cut / 100) - 5}" text-anchor="end" font-size="10" font-family="JetBrains Mono,monospace" fill="var(--fg)">pass cut ${S.cut}%</text>
+    ${pts.length > 1 ? `<polygon points="${pts.map(p => p.join(",")).join(" ")} ${pts[pts.length - 1][0]},${y(0)} ${pts[0][0]},${y(0)}" fill="var(--accent-soft)" opacity=".7"/><polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>` : ""}
+    ${pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${i === pts.length - 1 ? 5 : 3.5}" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.5"><title>${esc(ms[i].name)}: ${pct(ms[i].pct)}</title></circle>`).join("")}
+    ${ms.map((m, i) => `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="9" font-family="JetBrains Mono,monospace" fill="var(--muted)">${new Date(m.ts).getMonth() + 1}/${new Date(m.ts).getDate()}</text>`).join("")}
+  </svg></div>`;
+}
+function vProgress() {
+  const m = model(), totalAtt = Object.values(S.q).reduce((a, h) => a + h.length, 0), totalOk = Object.values(S.q).reduce((a, h) => a + h.filter(x => x[1]).length, 0);
+  const heat = []; for (let i = 27; i >= 0; i--) { const k = today(now() - i * DAY), xp = S.days[k]?.xp || 0; heat.push(`<i title="${k}: ${xp} XP" style="background:${xp ? `color-mix(in srgb, var(--xp) ${Math.min(100, 25 + xp / S.xpGoal * 75)}%, var(--sunk))` : "var(--sunk)"}"></i>`); }
+  const cardsLearned = Object.values(S.c).filter(s => s.r >= 2).length;
+  app().innerHTML = `<section class="stack"><h1>Progress</h1></section>
+  <section class="grid g3">
+    <div class="card"><div class="label">Expected score</div><div class="big num" style="font-size:2.2rem">${scaled(m.mean)}</div><div class="muted">${pct(m.mean)} correct · 80% range ${scaled(m.lo)}–${scaled(m.hi)}</div></div>
+    <div class="card"><div class="label">Pass probability</div><div class="big num" style="font-size:2.2rem">${m.evid < 15 ? "—" : pct(m.pass)}</div><div class="muted">at an assumed ${S.cut}% raw cut</div></div>
+    <div class="card"><div class="label">All-time accuracy</div><div class="big num" style="font-size:2.2rem">${totalAtt ? pct(totalOk / totalAtt) : "—"}</div><div class="muted">${totalAtt} answers · best combo ${S.best.combo}</div></div>
+  </section>
+  <section class="card"><h2 style="margin-bottom:8px">By domain</h2><div class="tw"><table class="t"><thead><tr><th>Domain</th><th>Weight</th><th>Mastery (80% range)</th><th>Seen</th><th>Answers</th><th>Lessons</th><th>Pts at risk</th></tr></thead><tbody>
+  ${D.domains.map(d => { const r = m.dom[d.id], g = D.learn.find(x => x.domain === d.id), done = g.items.filter((_, i) => S.lessons[lessonKey(d.id, i)]).length; return `<tr><td>${esc(d.name)}</td><td class="num">${d.weight}%</td><td class="num">${pct(r.p)} <span class="muted">(${pct(r.lo)}–${pct(r.hi)})</span></td><td class="num">${r.seen}/${r.total}</td><td class="num">${r.att}</td><td class="num">${done}/${g.items.length}</td><td class="num">${(d.weight * (1 - r.p) * 0.6).toFixed(1)}</td></tr>`; }).join("")}
+  </tbody></table></div><p class="muted" style="font-size:.82rem;margin:8px 0 0">"Pts at risk" = expected wrong answers from that domain on a 60-item exam. Shrink the biggest number first.</p></section>
+  <section class="card"><h2 style="margin-bottom:8px">Mock exam trend</h2>${trendChart()}</section>
+  <section class="grid g2">
+    <div class="card"><h2 style="margin-bottom:8px">Last 4 weeks</h2><div class="heat">${heat.join("")}</div><p class="muted" style="font-size:.82rem;margin:8px 0 0">Streak ${streak()} day(s) · ${cardsLearned} flashcards in long-term review · Level ${level(S.xp)} (${S.xp - levelFloor(level(S.xp))}/${levelFloor(level(S.xp) + 1) - levelFloor(level(S.xp))} XP to next)</p></div>
+    <div class="card"><h2 style="margin-bottom:8px">How the estimate works</h2><p class="muted" style="font-size:.86rem;margin:0">Each domain's mastery is a Bayesian estimate (prior 55%) from your answers. A question's first attempt counts fully; repeats count 0.5 (next day) or 0.2 (same day), since re-answering a remembered item says less about a new exam item. Evidence older than two weeks fades by half. The exam estimate weights domains by the official blueprint, and its range adds the luck of a 60-item form. Anthropic does not publish the raw-to-scaled conversion: this app maps your assumed cut (${S.cut}%) to 720, linearly on each side. Practice items written by the community may be easier or harder than live items.</p></div>
+  </section>
+  <section class="card"><h2 style="margin-bottom:10px">Badges · ${Object.keys(S.badges).length}/${BADGES.length}</h2><div class="grid g3">${BADGES.map(([k, n, d]) => `<div class="badge ${S.badges[k] ? "on" : ""}"><span class="m">${S.badges[k] ? "★" : "?"}</span><div><strong>${n}</strong><div class="muted" style="font-size:.8rem">${d}</div></div></div>`).join("")}</div></section>`;
+}
+
+/* ---------- PREFERENCES ---------- */
+function vPrefs() {
+  app().innerHTML = `<section class="stack"><h1>Preferences</h1></section>
+  <section class="card stack">
+    <label class="row" for="p-date"><span style="min-width:200px">Exam date</span><input type="date" id="p-date" value="${S.examDate}"></label>
+    <label class="row" for="p-cut"><span style="min-width:200px">Assumed raw pass cut (%)</span><input type="number" id="p-cut" min="50" max="90" value="${S.cut}" style="width:90px"><span class="muted" style="font-size:.82rem">Maps to the official 720/1000. Unpublished; 70% is a common assumption. Raise it to be conservative.</span></label>
+    <label class="row" for="p-goal"><span style="min-width:200px">Daily XP goal</span><input type="number" id="p-goal" min="20" max="2000" step="10" value="${S.xpGoal}" style="width:90px"></label>
+    <label class="row" for="p-new"><span style="min-width:200px">New flashcards per day</span><input type="number" id="p-new" min="0" max="300" value="${S.newCards}" style="width:90px"></label>
+    <div><button class="btn pri" id="p-save">Save preferences</button></div>
+  </section>
+  <section class="card stack"><h2>Backup</h2><p class="muted" style="margin:0">Progress syncs to your Claude account when this page runs on claude.ai, and is also kept in this browser. Copy a backup here, or paste one to restore.</p>
+    <textarea id="p-json" aria-label="Backup data" spellcheck="false"></textarea>
+    <div class="row"><button class="btn" id="p-copy">Copy my progress</button><button class="btn" id="p-imp">Restore from pasted backup</button><button class="btn" id="p-reset">Reset all progress</button></div><div id="p-conf"></div></section>
+  <section class="card"><h2 style="margin-bottom:6px">Content</h2><p class="muted" style="margin:0;font-size:.88rem">${D.questions.length} questions (${D.questions.filter(q => q.answer.length > 1).length} multiple-response) · ${D.flashcards.length} flashcards · ${D.learn.reduce((a, g) => a + g.items.length, 0)} lessons · ${D.mocks.length} fixed mock exams. Built from your repos claude-certified-associate-foundations and CLAUDE-CERTIFICATIONS. All items are original community practice material, not live exam questions.</p></section>`;
+  $("#p-save").onclick = () => { S.examDate = $("#p-date").value || S.examDate; S.cut = clamp(+$("#p-cut").value || 70, 50, 90); S.xpGoal = clamp(+$("#p-goal").value || 150, 20, 2000); S.newCards = clamp(+$("#p-new").value || 0, 0, 300); save(); toast("Preferences saved"); };
+  $("#p-copy").onclick = () => { const t = JSON.stringify(S); $("#p-json").value = t; navigator.clipboard?.writeText(t).then(() => toast("Backup copied"), () => { $("#p-json").select(); toast("Select the text and copy it"); }); };
+  $("#p-imp").onclick = () => { try { const o = JSON.parse($("#p-json").value); if (!o || o.v !== 1) throw 0; S = Object.assign(freshState(), o); save(); toast("Progress restored"); header(); } catch (e) { toast("That text is not a valid backup. Paste the full copied text."); } };
+  $("#p-reset").onclick = () => { $("#p-conf").innerHTML = `<div class="fb no"><strong>Erase all progress?</strong> This cannot be undone.<div class="row" style="margin-top:8px"><button class="btn pri" id="p-yes">Erase everything</button><button class="btn" id="p-no">Cancel</button></div></div>`; $("#p-yes").onclick = () => { S = freshState(); save(); toast("Progress reset"); route(); }; $("#p-no").onclick = () => $("#p-conf").innerHTML = ""; };
+}
+
+/* ---------- keyboard ---------- */
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input,textarea,select")) return;
+  if (session?.kind === "practice" && location.hash.startsWith("#practice")) {
+    const k = e.key.toUpperCase();
+    if (/^[A-E]$/.test(k)) { toggleOpt(k); e.preventDefault(); }
+    else if (e.key === "Enter") { const b = $("#chk"); if (b && !b.disabled) { b.click(); e.preventDefault(); } }
+  } else if (session?.kind === "cards" && location.hash.startsWith("#cards") && session.queue.length) {
+    if (e.key === " ") { $("#fc")?.click(); e.preventDefault(); }
+    else if (session.flip && /^[1-4]$/.test(e.key)) grade(+e.key - 1);
+  }
+});
+
+/* ---------- boot ---------- */
+(async function boot() {
+  const l = localLoad(); if (l && l.v === 1) S = Object.assign(freshState(), l);
+  try { await loadData(); }
+  catch (e) { app().innerHTML = '<div class="card">Study data could not load. If you opened the file directly, use standalone.html or serve the folder (python -m http.server).</div>'; return; }
+  window.addEventListener("hashchange", route);
+  route();
+  initCloud();
+})();
+</script>
